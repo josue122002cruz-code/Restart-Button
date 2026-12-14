@@ -1,6 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/EditorUI.hpp>
 #include <algorithm>
+#include <functional>
 
 using namespace geode::prelude;
 
@@ -9,41 +11,56 @@ static char const* frameFor(std::string const& id) {
 	if (id == "update") return "GJ_updateBtn_001.png";
 	if (id == "undo") return "GJ_undoBtn_001.png";
 	if (id == "play") return "GJ_playBtn2_001.png";
-	if (id == "close") return "GJ_closeBtn_001.png";
-	if (id == "back") return "GJ_arrow_01_001.png";
-	if (id == "stop") return "GJ_stopEditorBtn_001.png";
 	return nullptr;
 }
 
-static CCSprite* makeIcon(std::string const& id, char const* fallback) {
+static CCSprite* makeIcon(std::string const& id) {
 	auto cache = CCSpriteFrameCache::get();
 	CCSpriteFrame* frame = nullptr;
 	if (auto name = frameFor(id)) frame = cache->spriteFrameByName(name);
-	if (!frame) frame = cache->spriteFrameByName(fallback);
+	if (!frame) frame = cache->spriteFrameByName("GJ_replayBtn_001.png");
 	return CCSprite::createWithSpriteFrame(frame);
+}
+
+static ccColor3B colorFor(std::string const& id) {
+	if (id == "rojo") return ccc3(255, 80, 80);
+	if (id == "verde") return ccc3(80, 255, 80);
+	if (id == "azul") return ccc3(80, 140, 255);
+	if (id == "amarillo") return ccc3(255, 240, 80);
+	if (id == "naranja") return ccc3(255, 160, 50);
+	if (id == "rosa") return ccc3(255, 130, 200);
+	if (id == "morado") return ccc3(180, 100, 255);
+	if (id == "cian") return ccc3(80, 240, 240);
+	return ccc3(255, 255, 255);
 }
 
 class ButtonLayer : public CCLayer {
 public:
-	struct Btn {
-		std::string key;
-		CCSprite* spr = nullptr;
-		bool active = false;
-		float opacity = 0.6f;
-		float scale = 1.f;
-	};
+	std::function<bool()> m_canShow;
+	std::function<bool()> m_isPractice;
+	std::function<void()> m_onTap;
 
-	PlayLayer* m_pl = nullptr;
-	Btn m_btns[2];
+	CCSprite* m_spr = nullptr;
+	bool m_active = false;
+	bool m_wasShowing = false;
+	float m_opacity = 0.6f;
+	float m_scale = 1.f;
 	float m_timer = 0.f;
 	float m_held = 0.f;
-	int m_touched = -1;
+	bool m_touched = false;
 	bool m_dragging = false;
 	CCPoint m_grab;
 
-	static ButtonLayer* create(PlayLayer* pl) {
+	static ButtonLayer* create(
+		std::function<bool()> canShow,
+		std::function<bool()> isPractice,
+		std::function<void()> onTap
+	) {
 		auto ret = new ButtonLayer();
-		if (ret && ret->setup(pl)) {
+		ret->m_canShow = std::move(canShow);
+		ret->m_isPractice = std::move(isPractice);
+		ret->m_onTap = std::move(onTap);
+		if (ret->setup()) {
 			ret->autorelease();
 			return ret;
 		}
@@ -52,38 +69,26 @@ public:
 	}
 
 	template <class T>
-	static T cfg(Btn const& b, char const* name) {
-		return Mod::get()->getSettingValue<T>(b.key + "-" + name);
+	static T cfg(char const* name) {
+		return Mod::get()->getSettingValue<T>(std::string("restart-") + name);
 	}
 
-	CCPoint posFromCfg(Btn const& b) {
-		auto ws = CCDirector::get()->getWinSize();
-		float px = static_cast<float>(cfg<double>(b, "pos-x"));
-		float py = static_cast<float>(cfg<double>(b, "pos-y"));
-		return ccp(ws.width * px / 100.f, ws.height * py / 100.f);
-	}
-
-	bool setup(PlayLayer* pl) {
+	bool setup() {
 		if (!CCLayer::init()) return false;
-		m_pl = pl;
-		m_btns[0].key = "restart";
-		m_btns[1].key = "exit";
 
-		float baseOpacity = static_cast<float>(Mod::get()->getSettingValue<double>("opacity"));
-		for (auto& b : m_btns) {
-			bool isExit = b.key == "exit";
-			b.spr = makeIcon(
-				cfg<std::string>(b, "icon"),
-				isExit ? "GJ_closeBtn_001.png" : "GJ_replayBtn_001.png"
-			);
-			float h = static_cast<float>(cfg<double>(b, "size"));
-			b.scale = h / b.spr->getContentSize().height;
-			b.spr->setScale(b.scale);
-			b.spr->setPosition(posFromCfg(b));
-			b.opacity = baseOpacity;
-			b.spr->setOpacity(static_cast<GLubyte>(baseOpacity * 255.f));
-			this->addChild(b.spr);
-		}
+		auto ws = CCDirector::get()->getWinSize();
+		float px = static_cast<float>(cfg<double>("pos-x"));
+		float py = static_cast<float>(cfg<double>("pos-y"));
+		m_opacity = static_cast<float>(Mod::get()->getSettingValue<double>("opacity"));
+
+		m_spr = makeIcon(cfg<std::string>("icon"));
+		float h = static_cast<float>(cfg<double>("size"));
+		m_scale = h / m_spr->getContentSize().height;
+		m_spr->setScale(m_scale);
+		m_spr->setColor(colorFor(cfg<std::string>("color")));
+		m_spr->setPosition(ccp(ws.width * px / 100.f, ws.height * py / 100.f));
+		m_spr->setOpacity(static_cast<GLubyte>(m_opacity * 255.f));
+		this->addChild(m_spr);
 
 		this->setTouchMode(kCCTouchesOneByOne);
 		this->setTouchPriority(-500);
@@ -92,8 +97,8 @@ public:
 		return true;
 	}
 
-	bool hits(Btn const& b, CCPoint const& p) {
-		auto box = b.spr->boundingBox();
+	bool hits(CCPoint const& p) {
+		auto box = m_spr->boundingBox();
 		CCRect hit(
 			box.origin.x - 12.f, box.origin.y - 12.f,
 			box.size.width + 24.f, box.size.height + 24.f
@@ -110,103 +115,81 @@ public:
 		auto mod = Mod::get();
 		float baseOpacity = static_cast<float>(mod->getSettingValue<double>("opacity"));
 		float delay = static_cast<float>(mod->getSettingValue<double>("hide-delay"));
-		bool dragEnabled = mod->getSettingValue<bool>("drag-enabled");
+		bool dragEnabled = !mod->getSettingValue<bool>("lock-position");
 
-		if (m_touched >= 0 && !m_dragging && dragEnabled) {
+		bool ctx = m_canShow();
+		if (ctx && !m_wasShowing) m_timer = 0.f;
+		m_wasShowing = ctx;
+
+		if (m_touched && !m_dragging && dragEnabled) {
 			m_held += dt;
 			if (m_held >= 0.4f) {
 				m_dragging = true;
-				m_btns[m_touched].spr->setScale(m_btns[m_touched].scale * 1.2f);
+				m_spr->setScale(m_scale * 1.2f);
 			}
 		}
 
-		for (int i = 0; i < 2; i++) {
-			auto& b = m_btns[i];
-			bool show = cfg<bool>(b, "enabled") && !m_pl->m_hasCompletedLevel;
-			if (show && cfg<bool>(b, "practice-only") && !m_pl->m_isPracticeMode) show = false;
-			b.active = show;
-			b.spr->setVisible(show);
+		bool show = cfg<bool>("enabled") && ctx;
+		if (show && cfg<bool>("practice-only") && !m_isPractice()) show = false;
+		m_active = show;
+		m_spr->setVisible(show);
 
-			float target = baseOpacity;
-			bool beingDragged = m_dragging && m_touched == i;
-			if (!beingDragged && cfg<bool>(b, "hide") && m_timer > delay) target = 0.f;
-			b.opacity += (target - b.opacity) * std::min(1.f, dt * 10.f);
-			b.spr->setOpacity(static_cast<GLubyte>(std::max(0.f, std::min(1.f, b.opacity)) * 255.f));
-		}
+		float target = baseOpacity;
+		if (!m_dragging && cfg<bool>("hide") && m_timer > delay) target = 0.f;
+		m_opacity += (target - m_opacity) * std::min(1.f, dt * 10.f);
+		m_spr->setOpacity(static_cast<GLubyte>(std::max(0.f, std::min(1.f, m_opacity)) * 255.f));
 	}
 
 	bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
+		if (!m_active) return false;
 		if (CCScene::get()->getChildByType<PauseLayer>(0)) return false;
 		auto pos = this->convertTouchToNodeSpace(touch);
-		for (int i = 0; i < 2; i++) {
-			auto& b = m_btns[i];
-			if (!b.active) continue;
-			if (hits(b, pos)) {
-				m_touched = i;
-				m_held = 0.f;
-				m_dragging = false;
-				auto sp = b.spr->getPosition();
-				m_grab = ccp(sp.x - pos.x, sp.y - pos.y);
-				return true;
-			}
-		}
-		return false;
+		if (!hits(pos)) return false;
+
+		m_touched = true;
+		m_held = 0.f;
+		m_dragging = false;
+		auto sp = m_spr->getPosition();
+		m_grab = ccp(sp.x - pos.x, sp.y - pos.y);
+		return true;
 	}
 
 	void ccTouchMoved(CCTouch* touch, CCEvent*) override {
-		if (m_touched < 0 || !m_dragging) return;
+		if (!m_touched || !m_dragging) return;
 		auto pos = this->convertTouchToNodeSpace(touch);
 		auto ws = CCDirector::get()->getWinSize();
 		float x = std::max(0.f, std::min(ws.width, pos.x + m_grab.x));
 		float y = std::max(0.f, std::min(ws.height, pos.y + m_grab.y));
-		m_btns[m_touched].spr->setPosition(ccp(x, y));
+		m_spr->setPosition(ccp(x, y));
 	}
 
 	void ccTouchEnded(CCTouch* touch, CCEvent*) override {
-		if (m_touched < 0) return;
-		int i = m_touched;
-		m_touched = -1;
-		auto& b = m_btns[i];
+		if (!m_touched) return;
+		m_touched = false;
 
 		if (m_dragging) {
 			m_dragging = false;
-			b.spr->setScale(b.scale);
+			m_spr->setScale(m_scale);
 			auto ws = CCDirector::get()->getWinSize();
-			auto p = b.spr->getPosition();
+			auto p = m_spr->getPosition();
 			double px = std::max(0.0, std::min(100.0, static_cast<double>(p.x / ws.width * 100.f)));
 			double py = std::max(0.0, std::min(100.0, static_cast<double>(p.y / ws.height * 100.f)));
-			Mod::get()->setSettingValue<double>(b.key + "-pos-x", px);
-			Mod::get()->setSettingValue<double>(b.key + "-pos-y", py);
+			Mod::get()->setSettingValue<double>("restart-pos-x", px);
+			Mod::get()->setSettingValue<double>("restart-pos-y", py);
 			return;
 		}
 
 		auto pos = this->convertTouchToNodeSpace(touch);
-		if (hits(b, pos)) this->trigger(i);
+		if (hits(pos) && m_canShow()) {
+			m_timer = 0.f;
+			m_onTap();
+		}
 	}
 
 	void ccTouchCancelled(CCTouch*, CCEvent*) override {
-		if (m_touched >= 0) {
-			m_btns[m_touched].spr->setScale(m_btns[m_touched].scale);
-		}
-		m_touched = -1;
+		if (m_touched) m_spr->setScale(m_scale);
+		m_touched = false;
 		m_dragging = false;
-	}
-
-	void trigger(int i) {
-		if (i == 0) {
-			if (m_pl->m_hasCompletedLevel) return;
-			m_pl->resetLevel();
-		} else {
-			Ref<PlayLayer> pl = m_pl;
-			createQuickPopup(
-				"Salir del nivel",
-				"Quieres salir del nivel?",
-				"No", "Si",
-				[pl](FLAlertLayer*, bool btn2) {
-					if (btn2) pl->onQuit();
-				}
-			);
-		}
 	}
 };
 
@@ -218,7 +201,12 @@ class $modify(RestartPlayLayer, PlayLayer) {
 	bool init(GJGameLevel* level, bool dontCreateObjects) {
 		if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
-		auto layer = ButtonLayer::create(this);
+		PlayLayer* pl = this;
+		auto layer = ButtonLayer::create(
+			[pl]() { return !pl->m_hasCompletedLevel; },
+			[pl]() { return pl->m_isPracticeMode; },
+			[pl]() { pl->resetLevel(); }
+		);
 		if (layer) {
 			layer->setID("restart-button-layer"_spr);
 			this->addChild(layer, 100);
@@ -230,5 +218,28 @@ class $modify(RestartPlayLayer, PlayLayer) {
 	void resetLevel() {
 		PlayLayer::resetLevel();
 		if (m_fields->m_buttons) m_fields->m_buttons->onReset();
+	}
+};
+
+class $modify(RestartEditorUI, EditorUI) {
+	bool init(LevelEditorLayer* editorLayer) {
+		if (!EditorUI::init(editorLayer)) return false;
+
+		auto layer = ButtonLayer::create(
+			[editorLayer]() {
+				return Mod::get()->getSettingValue<bool>("editor-enabled")
+					&& editorLayer->m_playbackMode == PlaybackMode::Playing;
+			},
+			[]() { return true; },
+			[editorLayer]() {
+				editorLayer->onStopPlaytest();
+				editorLayer->onPlaytest();
+			}
+		);
+		if (layer) {
+			layer->setID("restart-button-editor-layer"_spr);
+			editorLayer->addChild(layer, 1000);
+		}
+		return true;
 	}
 };
