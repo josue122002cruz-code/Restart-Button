@@ -8,8 +8,8 @@ class $modify(RestartPlayLayer, PlayLayer) {
 		CCMenuItemSpriteExtra* m_restartBtn = nullptr;
 	};
 
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-		if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+	bool init(GJGameLevel* level, bool dontCreateObjects) {
+		if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
 		auto winSize = CCDirector::get()->getWinSize();
 
