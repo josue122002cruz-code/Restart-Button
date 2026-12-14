@@ -1,1 +1,1 @@
-this is a vibecoded things, ok..?
+this is a vibecoded thing, ok..?
