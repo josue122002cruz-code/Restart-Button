@@ -8,13 +8,13 @@
 	},
 	"id": "josue.restart-button",
 	"name": "Restart Button",
-	"version": "v1.2.0",
+	"version": "v1.4.0",
 	"developer": "josue",
 	"description": "Un mod hecho con Claude, tenía idea hacerlo porque me da wea darle pausa al juego xdxdxdxdxd",
 	"settings": {
 		"opacity": {
 			"type": "float",
-			"name": "Opacidad de los botones",
+			"name": "Opacidad del botón",
 			"default": 0.6,
 			"min": 0.1,
 			"max": 1.0,
@@ -29,26 +29,38 @@
 			"max": 10.0,
 			"control": { "slider": true }
 		},
-		"drag-enabled": {
+		"lock-position": {
 			"type": "bool",
-			"name": "Mover arrastrando",
-			"description": "Mantén pulsado un botón y arrástralo dentro del nivel.",
+			"name": "Bloquear posición",
+			"description": "Si está activado, no se puede mover el botón al mantenerlo pulsado.",
+			"default": false
+		},
+		"editor-enabled": {
+			"type": "bool",
+			"name": "Mostrar en el editor",
+			"description": "Muestra el botón cuando pruebas un nivel (playtest) en el editor.",
 			"default": true
 		},
 		"restart-enabled": {
 			"type": "bool",
-			"name": "Reiniciar: mostrar botón",
+			"name": "Mostrar botón",
 			"default": true
 		},
 		"restart-icon": {
 			"type": "string",
-			"name": "Reiniciar: icono",
+			"name": "Icono",
 			"default": "replay",
 			"one-of": ["replay", "update", "undo", "play"]
 		},
+		"restart-color": {
+			"type": "string",
+			"name": "Color del botón",
+			"default": "original",
+			"one-of": ["original", "rojo", "verde", "azul", "amarillo", "naranja", "rosa", "morado", "cian"]
+		},
 		"restart-size": {
 			"type": "float",
-			"name": "Reiniciar: tamaño",
+			"name": "Tamaño",
 			"default": 40,
 			"min": 20,
 			"max": 120,
@@ -56,17 +68,17 @@
 		},
 		"restart-practice-only": {
 			"type": "bool",
-			"name": "Reiniciar: solo en modo práctica",
+			"name": "Solo en modo práctica",
 			"default": false
 		},
 		"restart-hide": {
 			"type": "bool",
-			"name": "Reiniciar: esconder mientras juegas",
+			"name": "Esconder mientras juegas",
 			"default": false
 		},
 		"restart-pos-x": {
 			"type": "float",
-			"name": "Reiniciar: posición horizontal (%)",
+			"name": "Posición horizontal (%)",
 			"default": 95,
 			"min": 0,
 			"max": 100,
@@ -74,53 +86,8 @@
 		},
 		"restart-pos-y": {
 			"type": "float",
-			"name": "Reiniciar: posición vertical (%)",
+			"name": "Posición vertical (%)",
 			"default": 91,
-			"min": 0,
-			"max": 100,
-			"control": { "slider": true }
-		},
-		"exit-enabled": {
-			"type": "bool",
-			"name": "Salir: mostrar botón",
-			"default": true
-		},
-		"exit-icon": {
-			"type": "string",
-			"name": "Salir: icono",
-			"default": "close",
-			"one-of": ["close", "back", "stop"]
-		},
-		"exit-size": {
-			"type": "float",
-			"name": "Salir: tamaño",
-			"default": 40,
-			"min": 20,
-			"max": 120,
-			"control": { "slider": true }
-		},
-		"exit-practice-only": {
-			"type": "bool",
-			"name": "Salir: solo en modo práctica",
-			"default": false
-		},
-		"exit-hide": {
-			"type": "bool",
-			"name": "Salir: esconder mientras juegas",
-			"default": false
-		},
-		"exit-pos-x": {
-			"type": "float",
-			"name": "Salir: posición horizontal (%)",
-			"default": 95,
-			"min": 0,
-			"max": 100,
-			"control": { "slider": true }
-		},
-		"exit-pos-y": {
-			"type": "float",
-			"name": "Salir: posición vertical (%)",
-			"default": 74,
 			"min": 0,
 			"max": 100,
 			"control": { "slider": true }
