@@ -2,29 +2,37 @@
 
 Un mod hecho con Claude para Geometry Dash (Geode). Tenía la idea porque da flojera pausar el juego cada vez que quieres reiniciar el nivel.
 
-Añade un botón en pantalla para reiniciar sin pausar, y otro para salir del nivel con confirmación.
+Añade un botón en pantalla para reiniciar el intento con un toque, sin abrir el menú de pausa. También funciona en modo práctica, en modo prueba y al probar niveles en el editor.
 
 ## Características
 
 - Botón para reiniciar el nivel sin pausar.
-- Botón extra para salir del nivel, con confirmación ("No" / "Si").
-- Mover los botones arrastrándolos: mantén pulsado unos 0.4 segundos y arrastra. La posición se guarda sola.
-- Ajustes para cada botón: mostrar u ocultar, icono, tamaño, posición, solo en modo práctica y esconder mientras juegas.
-- Opacidad común para los botones y tiempo antes de esconderlos.
+- Funciona en nivel normal, modo práctica, modo prueba y playtest del editor.
+- Mover el botón arrastrándolo: mantén pulsado unos 0.4 segundos y arrastra. La posición se guarda sola.
+- Bloquear la posición para no moverlo sin querer.
+- Elegir el icono, el color, el tamaño y la opacidad.
+- Mostrarlo solo en modo práctica.
+- Esconderlo mientras juegas, para que no estorbe.
 
 ## Ajustes
 
-- **Opacidad de los botones:** qué tan transparentes se ven.
-- **Segundos antes de esconder:** cuánto se ve el botón al empezar cada intento, si tiene activado esconder.
-- **Mover arrastrando:** activa o desactiva el arrastre en el nivel.
-- **Mostrar botón:** activa o desactiva cada botón.
-- **Icono:** reiniciar (replay, update, undo, play) y salir (close, back, stop).
+- **Opacidad del botón:** qué tan transparente se ve.
+- **Segundos antes de esconder:** cuánto se ve al empezar cada intento, si tiene activado esconder.
+- **Bloquear posición:** evita que el botón se mueva al mantenerlo pulsado.
+- **Mostrar en el editor:** muestra el botón al probar un nivel en el editor.
+- **Mostrar botón:** activa o desactiva el botón.
+- **Icono:** replay, update, undo o play.
+- **Color del botón:** original, rojo, verde, azul, amarillo, naranja, rosa, morado o cian.
 - **Tamaño:** altura del botón.
-- **Solo en modo práctica:** el botón solo aparece en práctica.
+- **Solo en modo práctica:** el botón solo aparece cuando estás en práctica.
 - **Esconder mientras juegas:** el botón se vuelve invisible tras unos segundos, pero sigue funcionando si tocas su lugar.
-- **Posición horizontal y vertical (%):** dónde está el botón en la pantalla.
+- **Posición horizontal y vertical (%):** dónde se coloca en la pantalla.
 
-Los cambios de icono, tamaño y posición se aplican la próxima vez que entres a un nivel.
+Los cambios de icono, color y tamaño se aplican la próxima vez que entres a un nivel.
+
+## Editor
+
+Al probar un nivel en el editor (playtest), el botón reinicia la prueba. Fuera del playtest no se muestra. Se puede desactivar en los ajustes.
 
 ## Instalación
 
