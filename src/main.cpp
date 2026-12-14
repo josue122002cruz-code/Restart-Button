@@ -222,19 +222,30 @@ class $modify(RestartPlayLayer, PlayLayer) {
 };
 
 class $modify(RestartEditorUI, EditorUI) {
+	void startAgain() {
+		this->onPlaytest(nullptr);
+	}
+
+	void restartPlaytest() {
+		this->onStopPlaytest(nullptr);
+		this->runAction(CCSequence::create(
+			CCDelayTime::create(0.15f),
+			CCCallFunc::create(this, callfunc_selector(RestartEditorUI::startAgain)),
+			nullptr
+		));
+	}
+
 	bool init(LevelEditorLayer* editorLayer) {
 		if (!EditorUI::init(editorLayer)) return false;
 
+		auto self = this;
 		auto layer = ButtonLayer::create(
 			[editorLayer]() {
 				return Mod::get()->getSettingValue<bool>("editor-enabled")
 					&& editorLayer->m_playbackMode == PlaybackMode::Playing;
 			},
 			[]() { return true; },
-			[editorLayer]() {
-				editorLayer->onStopPlaytest();
-				editorLayer->onPlaytest();
-			}
+			[self]() { self->restartPlaytest(); }
 		);
 		if (layer) {
 			layer->setID("restart-button-editor-layer"_spr);
