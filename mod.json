@@ -8,16 +8,121 @@
 	},
 	"id": "josue.restart-button",
 	"name": "Restart Button",
-	"version": "v1.0.0",
+	"version": "v1.2.0",
 	"developer": "josue",
-	"description": "Añade un botón en pantalla para reiniciar el nivel sin pausar.",
+	"description": "Un mod hecho con Claude, tenía idea hacerlo porque me da wea darle pausa al juego xdxdxdxdxd",
 	"settings": {
 		"opacity": {
 			"type": "float",
-			"name": "Opacidad del botón",
+			"name": "Opacidad de los botones",
 			"default": 0.6,
 			"min": 0.1,
 			"max": 1.0,
+			"control": { "slider": true }
+		},
+		"hide-delay": {
+			"type": "float",
+			"name": "Segundos antes de esconder",
+			"description": "Tiempo que se ve el botón al empezar cada intento, si tiene activado esconder.",
+			"default": 2.0,
+			"min": 0.5,
+			"max": 10.0,
+			"control": { "slider": true }
+		},
+		"drag-enabled": {
+			"type": "bool",
+			"name": "Mover arrastrando",
+			"description": "Mantén pulsado un botón y arrástralo dentro del nivel.",
+			"default": true
+		},
+		"restart-enabled": {
+			"type": "bool",
+			"name": "Reiniciar: mostrar botón",
+			"default": true
+		},
+		"restart-icon": {
+			"type": "string",
+			"name": "Reiniciar: icono",
+			"default": "replay",
+			"one-of": ["replay", "update", "undo", "play"]
+		},
+		"restart-size": {
+			"type": "float",
+			"name": "Reiniciar: tamaño",
+			"default": 40,
+			"min": 20,
+			"max": 120,
+			"control": { "slider": true }
+		},
+		"restart-practice-only": {
+			"type": "bool",
+			"name": "Reiniciar: solo en modo práctica",
+			"default": false
+		},
+		"restart-hide": {
+			"type": "bool",
+			"name": "Reiniciar: esconder mientras juegas",
+			"default": false
+		},
+		"restart-pos-x": {
+			"type": "float",
+			"name": "Reiniciar: posición horizontal (%)",
+			"default": 95,
+			"min": 0,
+			"max": 100,
+			"control": { "slider": true }
+		},
+		"restart-pos-y": {
+			"type": "float",
+			"name": "Reiniciar: posición vertical (%)",
+			"default": 91,
+			"min": 0,
+			"max": 100,
+			"control": { "slider": true }
+		},
+		"exit-enabled": {
+			"type": "bool",
+			"name": "Salir: mostrar botón",
+			"default": true
+		},
+		"exit-icon": {
+			"type": "string",
+			"name": "Salir: icono",
+			"default": "close",
+			"one-of": ["close", "back", "stop"]
+		},
+		"exit-size": {
+			"type": "float",
+			"name": "Salir: tamaño",
+			"default": 40,
+			"min": 20,
+			"max": 120,
+			"control": { "slider": true }
+		},
+		"exit-practice-only": {
+			"type": "bool",
+			"name": "Salir: solo en modo práctica",
+			"default": false
+		},
+		"exit-hide": {
+			"type": "bool",
+			"name": "Salir: esconder mientras juegas",
+			"default": false
+		},
+		"exit-pos-x": {
+			"type": "float",
+			"name": "Salir: posición horizontal (%)",
+			"default": 95,
+			"min": 0,
+			"max": 100,
+			"control": { "slider": true }
+		},
+		"exit-pos-y": {
+			"type": "float",
+			"name": "Salir: posición vertical (%)",
+			"default": 74,
+			"min": 0,
+			"max": 100,
 			"control": { "slider": true }
 		}
 	}
