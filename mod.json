@@ -8,13 +8,14 @@
 	},
 	"id": "josue.restart-button",
 	"name": "Restart Button",
-	"version": "v1.4.0",
+	"version": "v1.5.0",
 	"developer": "josue",
-	"description": "Un mod hecho con Claude, tenía idea hacerlo porque me da wea darle pausa al juego xdxdxdxdxd",
+	"description": "Un mod hecho con Claude, tenia idea hacerlo porque me da wea darle pausa al juego xdxdxdxdxd",
 	"settings": {
 		"opacity": {
 			"type": "float",
-			"name": "Opacidad del botón",
+			"name": "Opacidad del boton",
+			"description": "Que tan transparente se ve el boton.",
 			"default": 0.6,
 			"min": 0.1,
 			"max": 1.0,
@@ -23,7 +24,7 @@
 		"hide-delay": {
 			"type": "float",
 			"name": "Segundos antes de esconder",
-			"description": "Tiempo que se ve el botón al empezar cada intento, si tiene activado esconder.",
+			"description": "Tiempo que se ve el boton al empezar cada intento, si tiene activado esconder.",
 			"default": 2.0,
 			"min": 0.5,
 			"max": 10.0,
@@ -31,19 +32,19 @@
 		},
 		"lock-position": {
 			"type": "bool",
-			"name": "Bloquear posición",
-			"description": "Si está activado, no se puede mover el botón al mantenerlo pulsado.",
+			"name": "Bloquear posicion",
+			"description": "Si esta activado, no se puede mover el boton al mantenerlo pulsado.",
 			"default": false
 		},
 		"editor-enabled": {
 			"type": "bool",
 			"name": "Mostrar en el editor",
-			"description": "Muestra el botón cuando pruebas un nivel (playtest) en el editor.",
+			"description": "Muestra el boton cuando pruebas un nivel (playtest) en el editor.",
 			"default": true
 		},
 		"restart-enabled": {
 			"type": "bool",
-			"name": "Mostrar botón",
+			"name": "Mostrar boton",
 			"default": true
 		},
 		"restart-icon": {
@@ -54,13 +55,13 @@
 		},
 		"restart-color": {
 			"type": "string",
-			"name": "Color del botón",
+			"name": "Color del boton",
 			"default": "original",
 			"one-of": ["original", "rojo", "verde", "azul", "amarillo", "naranja", "rosa", "morado", "cian"]
 		},
 		"restart-size": {
 			"type": "float",
-			"name": "Tamaño",
+			"name": "Tamano",
 			"default": 40,
 			"min": 20,
 			"max": 120,
@@ -68,7 +69,7 @@
 		},
 		"restart-practice-only": {
 			"type": "bool",
-			"name": "Solo en modo práctica",
+			"name": "Solo en modo practica",
 			"default": false
 		},
 		"restart-hide": {
@@ -78,7 +79,7 @@
 		},
 		"restart-pos-x": {
 			"type": "float",
-			"name": "Posición horizontal (%)",
+			"name": "Posicion horizontal (%)",
 			"default": 95,
 			"min": 0,
 			"max": 100,
@@ -86,7 +87,7 @@
 		},
 		"restart-pos-y": {
 			"type": "float",
-			"name": "Posición vertical (%)",
+			"name": "Posicion vertical (%)",
 			"default": 91,
 			"min": 0,
 			"max": 100,
